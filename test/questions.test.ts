@@ -417,7 +417,7 @@ describe('questions on a message', () => {
     expect(afterTwo[0].model?.[0]?.content).toContain(
       "\nThey wait in the user's Inbox; this list repeats when it changes, or once a day.",
     )
-    const second = (await f.ask(id, { text: 'Second?', questions: [decisions[2]] })).message!
+    const second = (await f.ask(id, { text: 'Second?', questions: [decisions[0]] })).message!
     expect((await f.entries(id)).filter((entry) => entry.kind === 'board.open')).toHaveLength(1)
     await f.type(id, 'Three')
     const afterSecondAsk = (await f.entries(id)).filter((entry) => entry.kind === 'board.open')
