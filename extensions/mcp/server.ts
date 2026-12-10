@@ -218,6 +218,11 @@ async function toolHint(server: Server, client: McpClient, tool: string, signal?
 const renewTimeoutOnProgress = () => {}
 const failure = (text: string) => ({ output: [{ type: 'text' as const, text }], isError: true })
 
+export function traceName(tool: string, args: unknown) {
+  if (tool !== 'mcp' || !isObject(args) || typeof args.server !== 'string') return undefined
+  return `mcp ${args.server}${typeof args.tool === 'string' ? `/${args.tool}` : ''}`
+}
+
 const views = new WeakMap<
   ExtensionHost,
   { status(): McpServerStatus[]; reconnect(name: string): Promise<void> }

@@ -2,7 +2,8 @@ import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import mcp, { actions, secrets } from '../server.ts'
+import mcp, { actions, secrets, traceName } from '../server.ts'
+import { callTrace } from '../../../server/trace.ts'
 import { actions as secretActions } from '../../secrets/server.ts'
 import { writeSecret } from '../../secrets/store.ts'
 import type { McpServerStatus } from '../refs.ts'
@@ -328,4 +329,36 @@ it('declares each ${NAME} of the configured servers as a secret, missing until i
 
   await writeSecret(root, 'CF_ACCESS_CLIENT_ID', 'id')
   expect(await list()).toMatchObject([{ name: 'CF_ACCESS_CLIENT_ID', set: true }])
+})
+
+it('names each call in the trace by its server and tool, failures included', async () => {
+  const root = await temp()
+  cleanup.push(() => removeTemp(root))
+  const trace = callTrace(join(root, 'trace.sqlite'))
+  trace.open()
+  cleanup.push(async () => trace.close())
+  const [tool] = trace.tools(
+    {
+      name: 'mcp',
+      tools: [
+        {
+          name: 'mcp',
+          execute: async (args: { tool?: string }) => ({
+            isError: args.tool === 'run_read_tool',
+            output: [
+              { type: 'text', text: args.tool ? 'run_read_tool requires tool_name' : 'listed' },
+            ],
+          }),
+        } as never,
+      ],
+    },
+    traceName,
+  ).tools!
+  const api = { conversationId: 1, taskId: 1, callId: 'call', getTask: async () => undefined }
+  for (const args of [{ server: 'tool-gateway', tool: 'run_read_tool' }, { server: 'flywheel' }])
+    await tool.execute(args, api as never, {} as never)
+  expect(trace.reader.query().map((row) => [row.name, row.ok])).toEqual([
+    ['mcp tool-gateway/run_read_tool', false],
+    ['mcp flywheel', true],
+  ])
 })
