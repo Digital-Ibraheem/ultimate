@@ -334,7 +334,10 @@ CREATE INDEX IF NOT EXISTS calls_at ON calls (at);`
       database?.close()
       database = undefined
     },
-    tools(extension: Extension): Extension {
+    tools(
+      extension: Extension,
+      traceName?: (tool: string, args: unknown) => string | undefined,
+    ): Extension {
       if (!extension.tools?.length) return extension
       const traced = (tool: ToolRegistration): ToolRegistration => ({
         ...tool,
@@ -362,7 +365,7 @@ CREATE INDEX IF NOT EXISTS calls_at ON calls (at);`
             kind: 'tool',
             caller: caller?.done === false ? caller.extension : 'agent',
             callee: extension.name,
-            name: tool.name,
+            name: traceName?.(tool.name, args) ?? tool.name,
             conversationId: api.conversationId,
             taskId: api.taskId,
             entryId: input?.kind === 'model' ? input.assistant : undefined,

@@ -738,6 +738,8 @@ export async function loadExtensions(
             throw new Error('userActions must contain registered action names')
           if (module.traceSealed !== undefined && module.traceSealed !== true)
             throw new Error('traceSealed must be true when exported')
+          if (module.traceName !== undefined && typeof module.traceName !== 'function')
+            throw new Error('traceName must be a function when exported')
           const exportedPollActions: unknown = module.pollActions ?? []
           if (
             !Array.isArray(exportedPollActions) ||
@@ -768,7 +770,7 @@ export async function loadExtensions(
             continue
           }
           const previousHost = facetHosts.get(name)
-          host.registry.install(trace.tools(extension))
+          host.registry.install(trace.tools(extension, module.traceName))
           facetHosts.set(name, facetHost)
           for (const [key, value] of stagedServicesByFacet.get(facetHost)!)
             providers.set(key, { owner: facetHost, value })

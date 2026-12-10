@@ -7,7 +7,8 @@ receiving the `ExtensionHost` below. See `prompt/` for prompt sections and `codi
 root `AGENTS.md` explains reloads and durability. Local imported modules reload with the facet; a failed load leaves
 the previous version installed. Besides the extension it may export `docs` ([documents](documents.md)), `actions`,
 `userActions` and `pollActions` ([actions](actions.md)), `traceSealed` (its calls keep no arguments, results or error
-messages in the [call trace](introspection.md)), `secrets` ([secrets](places.md#secrets)),
+messages in the [call trace](introspection.md)), `traceName(tool, args)` (the trace row's name for a call of
+one of its tools, `undefined` keeping the tool's name), `secrets` ([secrets](places.md#secrets)),
 `reloadOnSettings` (below) and `order`.
 
 ## Order and prompt sections
